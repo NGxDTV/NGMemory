@@ -243,6 +243,82 @@ namespace NGMemory.Easy
             Marshal.FreeHGlobal(pLvItem);
         }
 
+        private const int LVM_GETNEXTITEM = LVM_FIRST + 12;   // 0x100C
+        private const int LVM_SETITEMSTATE = LVM_FIRST + 43;  // 0x102B
+        private const int LVNI_SELECTED = 0x0002;
+        private const uint LVIF_STATE = 0x0008;
+        private const uint LVIS_FOCUSED = 0x0001;
+        private const uint LVIS_SELECTED = 0x0002;
+
+        /// <summary>
+        /// Markiert genau die Zeile <paramref name="index"/> direkt per LVM_SETITEMSTATE –
+        /// ohne Tastendruck, ohne Enter. Die Liste schickt dabei LVN_ITEMCHANGED an ihr
+        /// Elternfenster (Buttons wie „Übernehmen" werden aktiv), übernommen wird aber nichts.
+        /// Funktioniert prozess- und bitnessübergreifend: die ersten 20 Byte von LVITEM
+        /// (mask, iItem, iSubItem, state, stateMask) sind in 32 und 64 Bit gleich.
+        /// Im Gegensatz zu <see cref="SelectItemByIndex"/> (Pfeiltasten + Enter).
+        /// </summary>
+        /// <returns>true, wenn danach genau diese Zeile markiert ist.</returns>
+        public static bool SelectItemDirect(IntPtr listViewHandle, int index, bool ensureVisible = true)
+        {
+            if (index < 0 || index >= GetItemCount(listViewHandle))
+                return false;
+
+            SetItemStateRemote(listViewHandle, -1, 0, LVIS_SELECTED | LVIS_FOCUSED); // alle abwählen
+            SetItemStateRemote(listViewHandle, index, LVIS_SELECTED | LVIS_FOCUSED, LVIS_SELECTED | LVIS_FOCUSED);
+
+            if (ensureVisible)
+                NGMemory.User32.SendMessage(listViewHandle, LVM_ENSUREVISIBLE, (IntPtr)index, IntPtr.Zero);
+
+            return GetSelectedIndex(listViewHandle) == index;
+        }
+
+        /// <summary>Index der ersten markierten Zeile oder -1.</summary>
+        public static int GetSelectedIndex(IntPtr listViewHandle)
+        {
+            return NGMemory.User32.SendMessage(listViewHandle, LVM_GETNEXTITEM, (IntPtr)(-1), (IntPtr)LVNI_SELECTED).ToInt32();
+        }
+
+        private static void SetItemStateRemote(IntPtr listViewHandle, int index, uint state, uint stateMask)
+        {
+            const uint PROCESS_VM_OPERATION = 0x0008, PROCESS_VM_READ = 0x0010, PROCESS_VM_WRITE = 0x0020;
+            const uint MEM_COMMIT_RESERVE = 0x3000, PAGE_READWRITE = 0x04, MEM_RELEASE = 0x8000;
+
+            NGMemory.User32.GetWindowThreadProcessId(listViewHandle, out int pid);
+            IntPtr process = NGMemory.Kernel32.OpenProcess(PROCESS_VM_OPERATION | PROCESS_VM_READ | PROCESS_VM_WRITE, false, pid);
+            if (process == IntPtr.Zero)
+                throw new InvalidOperationException("Zielprozess der ListView ließ sich nicht öffnen (Fehler " + Marshal.GetLastWin32Error() + ").");
+
+            IntPtr remote = IntPtr.Zero;
+            try
+            {
+                // LVITEM groß genug für 64 Bit, nur die ersten 20 Byte werden gesetzt.
+                var item = new byte[96];
+                BitConverter.GetBytes(LVIF_STATE).CopyTo(item, 0);
+                BitConverter.GetBytes(index).CopyTo(item, 4);
+                BitConverter.GetBytes(state).CopyTo(item, 12);
+                BitConverter.GetBytes(stateMask).CopyTo(item, 16);
+
+                remote = NGMemory.Kernel32.VirtualAllocEx(process, IntPtr.Zero, item.Length, MEM_COMMIT_RESERVE, PAGE_READWRITE);
+                if (remote == IntPtr.Zero)
+                    throw new InvalidOperationException("Speicher im Zielprozess nicht reserviert (Fehler " + Marshal.GetLastWin32Error() + ").");
+
+                NGMemory.Kernel32.WriteProcessMemory(process, remote, item, (IntPtr)item.Length, out IntPtr _);
+                NGMemory.User32.SendMessage(listViewHandle, LVM_SETITEMSTATE, (IntPtr)index, remote);
+            }
+            finally
+            {
+                if (remote != IntPtr.Zero)
+                    NGMemory.Kernel32.VirtualFreeEx(process, remote, 0, MEM_RELEASE);
+                NGMemory.Kernel32.CloseHandle(process);
+            }
+        }
+
+        /// <summary>
+        /// Achtung: geht per Pfeiltasten von oben nach unten und drückt danach Enter
+        /// (übernimmt also sofort). Ohne vorherige Markierung landet ein Pfeil-runter auf
+        /// Zeile 0 – für „Zeile n markieren" stattdessen <see cref="SelectItemDirect"/> nutzen.
+        /// </summary>
         public static void SelectItemByIndex(IntPtr listViewHandle, int index)
         {
             for (int i = 0; i < index; i++)
