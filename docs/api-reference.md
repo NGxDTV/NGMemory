@@ -21,6 +21,13 @@ This page is a compact map of the public NGMemory surface. See the topic pages f
 - `Click(IntPtr window, int controlId)`
 - `ClickAsync(IntPtr window, int controlId)`
 
+### `EasyButtonListener`
+
+- `Listen(IntPtr button, Action<ButtonClick> onClick, ButtonClickDetection detection = Auto, SynchronizationContext context = null, Action<ButtonListenerEndReason> onEnded = null)`
+- `Listen(IntPtr window, int controlId, Action<ButtonClick> onClick, ...)`
+- `Listen(IntPtr window, string text, Action<ButtonClick> onClick, ...)`
+- `Listen(IntPtr window, string className, string text, Action<ButtonClick> onClick, ...)`
+
 ### `EasyTextBox`
 
 - `GetText(IntPtr window, int controlId)`
@@ -189,6 +196,26 @@ This page is a compact map of the public NGMemory surface. See the topic pages f
 - `WindowQuery`: process, title, state, and predicate filters
 - `WindowTitleMatch`: `Contains`, `Exact`, `StartsWith`, `EndsWith`
 - `WaitOutcome`: `Succeeded`, `TimedOut`, `Cancelled`, `Faulted`, `AttemptsExhausted`
+
+## `NGMemory.Listening`
+
+- `ButtonListener.Start(IntPtr button, Action<ButtonClick> onClick, ButtonListenerOptions options = null)`
+- `ButtonListener`: `Button`, `Detection`, `IsListening`, `EndReason`, `UsesInvokedEvent`, `UsesInputHooks`, `Dispose()`
+- `ButtonListenerOptions`: `Detection`, `SynchronizationContext`, `Ended`, `ConfirmationWindow`
+- `ButtonClick`: `Button`, `Source`, `Timestamp`
+- `ButtonClickDetection`: `Auto`, `InvokedEvent`, `InputHooks`
+- `ButtonClickSource`: `InvokedEvent`, `Mouse`, `Keyboard`
+- `ButtonListenerEndReason`: `None`, `Disposed`, `TargetClosed`, `TargetMissing`, `HookFailed`
+
+## `NGMemory.Hooks`
+
+- `HookThread(string name)`: `IsCurrent`, `IsRunning`, `Post(Action action)`, `Post(Action action, TimeSpan delay)`, `Invoke(Action action)`, `Dispose()`
+- `WinEventHook(HookThread thread, uint eventMin, uint eventMax, int processId, int threadId, Action<WinEventData> handler)`: `IsInstalled`, `Dispose()`, `WinEventHook.ObjectInvoked`
+- `WinEventData`: `EventId`, `Window`, `ObjectId`, `ChildId`, `ThreadId`, `Time`, `Timestamp`
+- `LowLevelMouseHook(HookThread thread, Action<LowLevelMouseData> handler)`: `IsInstalled`, `Dispose()`
+- `LowLevelMouseData`: `Message`, `X`, `Y`, `Injected`, `Time`
+- `LowLevelKeyboardHook(HookThread thread, Action<LowLevelKeyboardData> handler)`: `IsInstalled`, `Dispose()`
+- `LowLevelKeyboardData`: `Message`, `VirtualKey`, `ScanCode`, `IsKeyUp`, `IsAltDown`, `Injected`, `Time`
 
 ## Core
 

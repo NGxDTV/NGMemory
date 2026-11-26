@@ -74,6 +74,26 @@ EasyButton.Click(dialog, 1);
 EasyButton.ClickAsync(dialog, 2);
 ```
 
+### Button Listener
+
+Get a callback when a button of another program is clicked:
+
+```csharp
+using NGMemory.Listening;
+
+IntPtr dialog = EasyWindow.Find("myapp");
+
+ButtonListener listener = EasyButtonListener.Listen(
+    dialog,
+    "Save",
+    click => Console.WriteLine(click.Timestamp + " " + click.Source),
+    onEnded: reason => Console.WriteLine("Listener ended: " + reason));
+
+listener.Dispose();
+```
+
+The button can also be given by handle, by control ID, or by class name plus caption. The callback runs on a thread pool thread unless a `SynchronizationContext` is passed. See [Button Listener](listening.md) for the detection modes, the limits, and a before/after example.
+
 ### CheckBox
 
 ```csharp

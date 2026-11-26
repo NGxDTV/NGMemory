@@ -20,6 +20,8 @@ using NGMemory.Overlay;
 using NGMemory.CaptureProtection;
 using NGMemory.WinInteropTools;
 using NGMemory.Remote;
+using NGMemory.Listening;
+using NGMemory.Hooks;
 ```
 
 ## Documentation Map
@@ -34,7 +36,9 @@ using NGMemory.Remote;
 - [Screen Analysis](screen-analysis.md): screenshots, color/image matching
 - [Troubleshooting](troubleshooting.md): common errors, permissions, DPI, capture caveats
 - [Remote Control](remote.md): robust control of foreign Win32/MFC windows from background threads
+- [Button Listener](listening.md): get a callback when a button in another program is clicked
 - [API Reference](api-reference.md): compact method/class map
+- [Release 1.3.0](release-1.3.0.md): button listener and hook building blocks
 - [Release 1.2.0](release-1.2.0.md): remote control building blocks
 - [Release 1.1.0](release-1.1.0.md): waiting and action automation update
 - [Release 1.0.8](release-1.0.8.md): release notes for the capture-protection update

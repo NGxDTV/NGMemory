@@ -10,7 +10,7 @@
     <RootNamespace>NGMemory</RootNamespace>
     <AssemblyName>NGMemory</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
     <NoWarn>1591</NoWarn>
@@ -88,6 +88,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Easy\EasyButton.cs" />
+    <Compile Include="Easy\EasyButtonListener.cs" />
     <Compile Include="Easy\EasyCheckBox.cs" />
     <Compile Include="Easy\EasyComboBox.cs" />
     <Compile Include="Easy\EasyDebugHook.cs" />
@@ -109,6 +110,30 @@
     <Compile Include="Easy\EasyWait.cs" />
     <Compile Include="Easy\WindowCaptureProtection.cs" />
     <Compile Include="Easy\EasyWindow.cs" />
+    <Compile Include="Hooks\HookClock.cs" />
+    <Compile Include="Hooks\HookNative.cs" />
+    <Compile Include="Hooks\HookThread.cs" />
+    <Compile Include="Hooks\LowLevelHook.cs" />
+    <Compile Include="Hooks\LowLevelKeyboardData.cs" />
+    <Compile Include="Hooks\LowLevelKeyboardHook.cs" />
+    <Compile Include="Hooks\LowLevelMouseData.cs" />
+    <Compile Include="Hooks\LowLevelMouseHook.cs" />
+    <Compile Include="Hooks\WinEventData.cs" />
+    <Compile Include="Hooks\WinEventHook.cs" />
+    <Compile Include="Listening\ButtonCaption.cs" />
+    <Compile Include="Listening\ButtonClick.cs" />
+    <Compile Include="Listening\ButtonClickArbiter.cs" />
+    <Compile Include="Listening\ButtonClickDetection.cs" />
+    <Compile Include="Listening\ButtonClickSource.cs" />
+    <Compile Include="Listening\ButtonListener.cs" />
+    <Compile Include="Listening\ButtonListenerEndReason.cs" />
+    <Compile Include="Listening\ButtonListenerHub.cs" />
+    <Compile Include="Listening\ButtonListenerOptions.cs" />
+    <Compile Include="Listening\ButtonListenerSession.cs" />
+    <Compile Include="Listening\ButtonLocator.cs" />
+    <Compile Include="Listening\ButtonProbe.cs" />
+    <Compile Include="Listening\ButtonWatch.cs" />
+    <Compile Include="Listening\CallbackQueue.cs" />
     <Compile Include="Overlay\OverlayConfiguration.cs" />
     <Compile Include="Overlay\OverlayDpiScope.cs" />
     <Compile Include="Overlay\OverlayManager.cs" />

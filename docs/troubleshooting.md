@@ -114,3 +114,15 @@ For best results, add PerMonitorV2 DPI awareness in app config or manifest. WinF
 
 Overlays need a message loop and synchronization. If the target moves/resizes, use `OverlayManager.StartWindowScan` or your own timer to update/recreate overlays.
 
+## Button Listener Reports Nothing
+
+Checklist:
+
+- `listener.IsListening` is `false`: read `listener.EndReason`. `TargetMissing` means the button was not found, `HookFailed` means no hook could be installed.
+- The click is sent by a program (`BM_CLICK`, `RemoteButton.Click`): only controls that raise `EVENT_OBJECT_INVOKED` report such clicks.
+- `listener.UsesInputHooks` is `false` in `Auto` mode: Windows or security software refused the low-level hooks. Real mouse and keyboard clicks are then only seen on controls that raise the event.
+- The target runs with higher rights than your program: start both with the same rights.
+- The target rebuilt its window: the old handle is gone and the listener ended with `TargetClosed`. Set a new listener.
+
+See [Button Listener](listening.md) for the table of controls and triggers.
+

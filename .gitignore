@@ -2,3 +2,5 @@
 NGMemory/obj/
 NGMemory/Nuget/
 NGMemory/bin
+ButtonListenerTest/obj/
+ButtonListenerTest/bin

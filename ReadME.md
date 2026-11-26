@@ -13,6 +13,7 @@ NGMemory is a Windows-only .NET Framework library for external process memory ac
 - Apply Windows screen-capture protection to top-level windows
 - Attach transparent overlay forms to target windows
 - Wait for conditions, windows, controls, processes, signals, and action results with timeout and cancellation
+- Get a callback when a button in another program is clicked
 
 ## Requirements
 
@@ -44,6 +45,8 @@ using NGMemory.Easy;
 using NGMemory.Waiting;
 using NGMemory.Overlay;
 using NGMemory.WinInteropTools;
+using NGMemory.Listening;
+using NGMemory.Hooks;
 ```
 
 ## Project Layout
@@ -54,6 +57,9 @@ using NGMemory.WinInteropTools;
 - `NGMemory/Easy`: higher-level convenience API
 - `NGMemory/Waiting`: detailed synchronous/asynchronous waiting and action workflows
 - `NGMemory/Overlay`: overlay manager, configuration, and style helpers
+- `NGMemory/Listening`: listener for button clicks in other programs
+- `NGMemory/Hooks`: hook thread, WinEvent hook, and low-level input hooks
+- `ButtonListenerTest`: test program for the button listener
 
 ## Quick Start
 
@@ -146,6 +152,22 @@ EasyButton.Click(hwnd, 1);
 bool isChecked = EasyCheckBox.IsChecked(hwnd, 2001);
 ```
 
+### Listen for a button click in another program
+
+```csharp
+using NGMemory.Easy;
+using NGMemory.Listening;
+
+ButtonListener listener = EasyButtonListener.Listen(hwnd, "Save", click =>
+{
+    Console.WriteLine(click.Timestamp + " " + click.Source);
+});
+
+listener.Dispose();
+```
+
+The click is recognized through `EVENT_OBJECT_INVOKED` of the control and, where a control does not raise it, through low-level mouse and keyboard hooks. The callback never runs on the hook thread. Detection modes, limits, and a before/after example are in [`docs/listening.md`](docs/listening.md).
+
 ### Create an overlay
 
 ```csharp
@@ -178,6 +200,7 @@ if (hwnd != IntPtr.Zero)
 High-level helper classes for common automation tasks.
 
 - `EasyButton`: click a button by window handle and control id
+- `EasyButtonListener`: get a callback when a button in another program is clicked
 - `EasyCheckBox`: read, set, toggle, or click check boxes
 - `EasyComboBox`: read items and select entries
 - `EasyDebugHook`: wait for register values on hardware breakpoints
@@ -239,6 +262,19 @@ Lower-level wrappers around Win32 messaging and control access.
 - `WaitOptions`: timeout, poll interval, and transient error behavior
 - `WaitResult` / `WaitResult<T>`: structured outcome and diagnostics
 - `WindowQuery`: precise process, title, state, and custom window matching
+
+### `NGMemory.Listening`
+
+- `ButtonListener`: watches one button of another program until it is disposed or the button disappears
+- `ButtonListenerOptions`: detection mode, `SynchronizationContext`, end callback, and confirmation window
+- `ButtonClick`: button handle, source, and timestamp of a click
+- `ButtonClickDetection`: `Auto`, `InvokedEvent`, `InputHooks`
+
+### `NGMemory.Hooks`
+
+- `HookThread`: background thread with a message loop for hooks
+- `WinEventHook`: accessibility events of other processes through `SetWinEventHook`
+- `LowLevelMouseHook`, `LowLevelKeyboardHook`: observe the input of the desktop without changing it
 
 ## Notes
 
